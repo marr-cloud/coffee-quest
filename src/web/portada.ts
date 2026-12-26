@@ -22,7 +22,8 @@ h1{font-size:clamp(2rem,8vw,3.25rem);line-height:1.1;letter-spacing:.04em;text-t
 .comando{display:flex;gap:8px;margin:4px 0 16px}
 .intro{margin-bottom:24px}
 .ayuda .comando code{padding:8px 14px}
-.comando code{flex:1;min-width:0;overflow-x:auto;white-space:nowrap;background:var(--codigo);color:var(--codigo-texto);padding:12px 14px;border:3px solid var(--marco)}
+.comando code{flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;white-space:nowrap;background:var(--codigo);color:var(--codigo-texto);padding:12px 14px;border:3px solid var(--marco)}
+.comando code::-webkit-scrollbar{display:none}
 button{font:inherit;font-weight:700;padding:0 16px;border:3px solid var(--marco);background:var(--boton);color:#1a1423;cursor:pointer;box-shadow:3px 3px 0 var(--marco)}
 button:active{transform:translate(3px,3px);box-shadow:none}
 button:focus-visible,a:focus-visible{outline:3px solid var(--acento);outline-offset:3px}
