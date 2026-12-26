@@ -67,7 +67,7 @@ describe("el 418 dice qué faltó", () => {
 
 	it("X-Mood con el incidente ya atendido", async () => {
 		const [j] = await conReceta();
-		expect(await texto418(j, { "X-Mood": "this is fine" })).toContain("ya no arde nada");
+		expect(await texto418(j, { "X-Mood": "this is fine" })).toMatch(/ya no arde nada[^]*borra cookies.txt/);
 	});
 
 	it("receta correcta con un gafete de antes del ack", async () => {

@@ -275,7 +275,7 @@ Hay un header para disfrazar un POST de otro método: X-HTTP-Method-Override.`,
 		}
 	},
 	motivoSinIncendio:
-		"Muy tranquilo, pero ya no arde nada: atendiste el incidente. Ese final pide otra partida,\n  con gafete nuevo y sin atenderlo.",
+		"Muy tranquilo, pero ya no arde nada: atendiste el incidente. Ese final pide otra partida:\n  borra cookies.txt (o la cookie en tu cliente), vuelve a recepción y no lo atiendas.",
 	final: (final: Final, nombre: string, receta: string, motivos: string[]) =>
 		final === 218
 			? escena(
