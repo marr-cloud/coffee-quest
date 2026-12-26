@@ -5,7 +5,10 @@ import { cuerpoTexto, origen, texto, tipoContenido } from "../http";
 import { diagnosticarReceta, recetaCompleta } from "../receta";
 import type { Nivel } from "../rutas";
 
-/** Headers de la petición final. -X BREW no llega al Worker (el edge responde 501), así que se disfraza un POST. */
+/**
+ * Headers de la petición final. -X BREW llega al Worker en producción (desde fines de 2026), pero wrangler dev
+ * y algunos proxies responden 501: disfrazar un POST funciona siempre.
+ */
 export const CAFETERA_HEADERS = {
 	"X-HTTP-Method-Override": "BREW",
 	"Content-Type": "message/coffeepot",

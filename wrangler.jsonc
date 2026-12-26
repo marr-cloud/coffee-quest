@@ -19,6 +19,11 @@
 	"workers_dev": true,
 	"upload_source_maps": true,
 	/**
+	 * La vista previa (src/web/og.png) viaja dentro del Worker.
+	 * https://developers.cloudflare.com/workers/wrangler/configuration/#bundling
+	 */
+	"rules": [{ "type": "Data", "globs": ["**/*.png"], "fallthrough": true }],
+	/**
 	 * Observability
 	 * https://developers.cloudflare.com/workers/observability/logs/workers-logs/
 	 * `head_sampling_rate: 1` keeps every invocation. Lower it on high-traffic

@@ -64,7 +64,7 @@ R5="$(header X-Receta-5)"
 esperar 200 "12 BREW + X-Receta" "${BREW[@]}" -H "X-Receta: $R1,$R2,$R3,$R4,$R5" "$BASE/cafetera"
 
 echo "== Extras"
-echo "   -X BREW directo: $(curl -sS -o /dev/null -w '%{http_code}' -b "$JAR" -X BREW "$BASE/cafetera" || echo "sin respuesta") (en el edge se espera 501)"
+echo "   -X BREW directo: $(curl -sS -o /dev/null -w '%{http_code}' -b "$JAR" -X BREW "$BASE/cafetera" || echo "sin respuesta") (producción: 415, llega a la cafetera; wrangler dev: 501)"
 esperar 200 "portada HTML" -H "Accept: text/html" "$BASE/"
 grep -q "<svg" "$TMP/cuerpo" || { echo "FALLO  la portada no trae la escena"; exit 1; }
 esperar 200 "colección resuelta" "$BASE/coleccion?spoilers=si"
