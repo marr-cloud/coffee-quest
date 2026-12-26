@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import { aBase64url, deBase64url, hmac, igualesSeguro } from "../src/cripto";
 
 describe("cripto", () => {
@@ -10,7 +11,7 @@ describe("cripto", () => {
 	});
 
 	it("deBase64url lanza con texto inválido", () => {
-		expect(() => deBase64url("@@@")).toThrow();
+		expect(() => deBase64url("@@@")).toThrow(DOMException);
 	});
 
 	it("hmac es determinista, de 32 bytes, y depende del secreto", async () => {

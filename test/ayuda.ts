@@ -1,4 +1,5 @@
 import { env } from "cloudflare:workers";
+
 import { deBase64url } from "../src/cripto";
 import app from "../src/index";
 

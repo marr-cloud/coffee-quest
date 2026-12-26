@@ -11,13 +11,19 @@ For all limits and quotas, retrieve from the product's `/platform/limits/` page.
 
 ## Commands
 
-| Command               | Purpose                   |
-| --------------------- | ------------------------- |
-| `npx wrangler dev`    | Local development         |
-| `npx wrangler deploy` | Deploy to Cloudflare      |
-| `npx wrangler types`  | Generate TypeScript types |
+Use `pnpm` (never npm/yarn).
 
-Run `wrangler types` after changing bindings in wrangler.jsonc.
+| Command           | Purpose                                                        |
+| ----------------- | -------------------------------------------------------------- |
+| `pnpm dev`        | Local development                                              |
+| `pnpm check`      | Every gate CI runs: lint + types, format, typegen, tests       |
+| `pnpm lint:fix`   | oxlint (type-aware + type check) with autofix                  |
+| `pnpm format`     | Format with oxfmt                                              |
+| `pnpm cf-typegen` | Regenerate `worker-configuration.d.ts` after changing bindings |
+| `pnpm deploy`     | Deploy to Cloudflare. Live site: only when the user asks       |
+
+Never run bare `wrangler types`: it generates `Env` instead of `CloudflareBindings`. Never edit or format
+`worker-configuration.d.ts` by hand. oxlint and oxfmt replace ESLint and Prettier; do not add them back.
 
 ## Node.js Compatibility
 

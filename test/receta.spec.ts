@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import { PALABRAS, fragmento, recetaCompleta, recetaCorrecta } from "../src/receta";
 
 const S = "secreto-de-prueba";

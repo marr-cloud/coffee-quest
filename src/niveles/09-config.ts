@@ -29,6 +29,7 @@ export const config: Nivel = {
 		} catch {
 			return texto(c, H.jsonRoto, 400);
 		}
+		// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- only compared against a literal
 		if ((datos as { modo?: unknown } | null)?.modo !== "barista") return texto(c, H.modoInvalido, 400);
 		await guardarGafete(c, avanzar(jugador(c), 9));
 		return texto(c, H.nivel9);
