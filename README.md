@@ -14,8 +14,10 @@ curl https://cafe.maurrod.dev
 
 - En PowerShell usa `curl.exe` (`curl` a secas puede ser un alias de `Invoke-WebRequest`).
 - ¿Trabado? `curl -b cookies.txt -c cookies.txt https://cafe.maurrod.dev/pista` te da el comando exacto del paso que sigue.
+- ¿No entiendes la cafetera? `curl https://cafe.maurrod.dev/cafetera/manual` explica el protocolo.
 - ¿Prefieres un cliente gráfico? La colección está en formato Postman v2.1:
   `curl -OJ https://cafe.maurrod.dev/coleccion` (agrega `?spoilers=si` para la versión resuelta).
+  Apaga «follow redirects» en el piso 3: el 301 trae una parte de la receta.
 
 ## Desarrollo
 

@@ -1,6 +1,6 @@
 import { avanzar, guardarGafete, jugador } from "../gafete";
 import { H } from "../historia.es";
-import { cuerpoTexto, texto, tipoContenido } from "../http";
+import { cuerpoTexto, origen, texto, tipoContenido } from "../http";
 import { fragmento } from "../receta";
 import type { Nivel } from "../rutas";
 
@@ -31,6 +31,6 @@ export const pedido: Nivel = {
 		if (valor.trim() !== PEDIDO) return texto(c, H.pedidoMalCodificado([...campos.entries()]), 400);
 		const estado = avanzar(jugador(c), 11);
 		await guardarGafete(c, estado);
-		return texto(c, H.nivel11, 200, { "X-Receta-4": await fragmento(c.env.GAFETE_SECRET, estado.id, 4) });
+		return texto(c, H.nivel11(origen(c)), 200, { "X-Receta-4": await fragmento(c.env.GAFETE_SECRET, estado.id, 4) });
 	},
 };

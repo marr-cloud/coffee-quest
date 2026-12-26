@@ -11,10 +11,11 @@ export const PISTA: Ruta = {
 	handler: async (c) => {
 		const lectura = c.var.lectura;
 		if (lectura.tipo === "falso") return texto(c, H.pistaGafeteFalso);
-		if (lectura.tipo === "ninguno") return texto(c, H.pista(2, { o: origen(c), nombre: "TuNombre", token: "" }));
+		if (lectura.tipo === "ninguno")
+			return texto(c, `${H.pistaSinGafete(origen(c))}\n\n${H.pista(2, { o: origen(c), nombre: "TuNombre", token: "", incidente: null })}`);
 		const e = lectura.estado;
 		const siguiente = Math.min(e.nivel + 1, 13);
 		const token = siguiente === 9 || siguiente === 10 ? await tokenTi(e.id, c.env.GAFETE_SECRET) : "";
-		return texto(c, H.pista(siguiente, { o: origen(c), nombre: e.nombre, token }));
+		return texto(c, H.pista(siguiente, { o: origen(c), nombre: e.nombre, token, incidente: e.incidente }));
 	},
 };
