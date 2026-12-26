@@ -1,5 +1,6 @@
 import { paraComando, sinControl } from "./limpiar";
-import type { Final } from "./tipos";
+import type { Diagnostico } from "./receta";
+import type { Final, Incidente } from "./tipos";
 
 /** Formato común de una escena: hora, lugar, cuerpo y siguiente paso. */
 export function escena(hora: string, lugar: string, cuerpo: string, siguiente?: string): string {
@@ -92,7 +93,12 @@ sigue flechas a menos que se lo pidas con -L.`,
 			"Cocina del piso 3",
 			`La cafetera tiene un papel: «FUERA DE SERVICIO desde 2019».
 Detrás hay algo pegado. No está en el cuerpo de esta respuesta:
-está en los headers.`,
+está en los headers.
+
+¿Llegaste aquí sin ver el 301? Tu cliente siguió la flecha solo, y la
+flecha también traía algo pegado. Para verla:
+  curl               agrega -i
+  Postman, Insomnia  apaga «follow redirects» en esa petición y repítela`,
 			`pide solo los headers con -I (eso hace una petición HEAD):
     curl -I -b cookies.txt -c cookies.txt ${o}/piso/3/cocina`,
 		),
@@ -124,7 +130,8 @@ Tú solo querías un café.`,
 			`arma el formulario con tu firma y súbelo con -F (multipart):
     echo "firma: ${paraComando(nombre)}" > formulario.txt
     curl -b cookies.txt -c cookies.txt -F "formulario=@formulario.txt" ${o}/rrhh/formulario
-    (o atiende el incidente primero. Tú decides.)`,
+    (o atiende el incidente primero. Tú decides, pero no se deshace:
+    cambia cómo puede terminar tu mañana.)`,
 		),
 	incidenteAtendido: escena(
 		"--:--",
@@ -180,10 +187,14 @@ Pero sigue el candado rojo en la pantalla.`,
 		"TI",
 		`Candado fuera. La pantalla dice: «Escriba su pedido».
 Hay una advertencia pegada con cinta: «este teclado no entiende & ni =
-ni espacios sin codificar».`,
+ni espacios sin codificar».
+
+En un formulario, & separa campos y = separa nombre de valor. Tu pedido
+lleva los dos, así que viajan disfrazados: & es %26, = es %3D.`,
 		`haz tu pedido, exacto:  leche=si & azucar=no
     Va como formulario (-d) en el campo pedido, a /cafetera/pedido.
-    curl tiene una variante de -d que codifica esos caracteres por ti.`,
+    curl los codifica por ti con --data-urlencode en vez de -d.
+    En Postman o Insomnia: body «form urlencoded», y escríbelo tal cual.`,
 	),
 	pedidoNoFormulario:
 		"La pantalla espera un formulario (application/x-www-form-urlencoded).\nEs lo que curl manda con -d o --data-urlencode.",
@@ -197,14 +208,49 @@ ${campos
 
 No es lo que pediste. Dentro de un formulario, & separa campos y = separa
 nombre de valor. Hay que codificarlos: --data-urlencode lo hace por ti.`,
-	nivel11: escena(
-		"09:12",
-		"Cafetera de TI",
-		`«Pedido recibido: leche=si & azucar=no». La máquina espera la orden final.
-En la pantalla, un texto chiquito: «Compatible con HTCPCP/1.0 (RFC 2324)».`,
-		`la cafetera quiere que le hables en su idioma. Averigua qué es HTCPCP;
-    el endpoint es /cafetera.`,
-	),
+	nivel11: (o: string) =>
+		escena(
+			"09:12",
+			"Cafetera de TI",
+			`«Pedido recibido: leche=si & azucar=no». La máquina espera la orden final.
+En la pantalla, un texto chiquito: «Compatible con HTCPCP/1.0 (RFC 2324)».
+Al lado, colgando de una cuerda, el manual.`,
+			`la cafetera quiere que le hables en su idioma. El endpoint es /cafetera.
+    Lee el manual:
+    curl ${o}/cafetera/manual`,
+		),
+	verManual: (o: string) => `El manual cuelga de la máquina:  curl ${o}/cafetera/manual`,
+	manual: (o: string) => `MANUAL DE LA CAFETERA (HTCPCP/1.0)
+
+HTCPCP es un protocolo para controlar cafeteras por HTTP. Existe de verdad:
+RFC 2324, publicado un 1 de abril. https://www.rfc-editor.org/rfc/rfc2324
+
+CÓMO SE PIDE UN CAFÉ
+  Endpoint   ${o}/cafetera
+  Método     BREW. El edificio no deja pasar métodos raros: manda un POST y
+             di cuál es el de verdad en el header X-HTTP-Method-Override.
+  Tipo       Content-Type: message/coffeepot
+  Cuerpo     start
+
+QUÉ LE ECHAS: Accept-Additions
+  Header obligatorio en esta máquina. Es lo que se le agrega a la taza:
+  leche, azúcar, lo que quieras. No cambia cómo termina tu mañana.
+
+CÓMO SE PREPARA: X-Receta
+  No es del RFC: lo inventó alguien de este edificio. No reemplaza a
+  Accept-Additions; van los dos. Sin receta la máquina también responde,
+  pero no esperes café.
+  - Son 5 partes. Te las van dando por el camino, en headers X-Receta-1 a
+    X-Receta-5. En las respuestas, no en el texto: míralas con -i.
+  - Se mandan juntas en un solo header, en orden y separadas por comas:
+      X-Receta: parte1,parte2,parte3,parte4,parte5
+  - Cada gafete tiene su receta. La de otra persona no sirve, ni la de una
+    partida anterior.
+  - ¿Perdiste una? Repite ese nivel y te la vuelven a dar.
+
+Al final alguien escribió con lápiz: «el RFC no dice nada del humor de quien
+pide el café. Esta máquina sí lo nota».
+`,
 	soloBrew: `La cafetera solo entiende un método: BREW (lo dice el header Allow).
 Pero el edificio no deja pasar métodos raros: con -X BREW lo más probable
 es que te conteste un 501 antes de llegar a la cafetera.
@@ -212,7 +258,25 @@ Hay un header para disfrazar un POST de otro método: X-HTTP-Method-Override.`,
 	soloCoffeepot: "La cafetera solo acepta Content-Type: message/coffeepot. Lo dice el RFC 2324.",
 	sinAdiciones: "«¿Así, sin nada?» Dile qué le agregas con el header Accept-Additions (leche, azúcar, lo que sea).",
 	sinStart: "El cuerpo debe decir start. (RFC 2324: start o stop. stop no te sirve de nada.)",
-	final: (final: Final, nombre: string, receta: string) =>
+	motivoReceta: (d: Diagnostico): string => {
+		switch (d.tipo) {
+			case "ausente":
+				return "No mandaste ninguna receta (header X-Receta).";
+			case "sin-llenar":
+				return "X-Receta llegó con variables sin llenar ({{...}}). Escribe las partes a mano.";
+			case "cantidad":
+				return `X-Receta trae ${d.partes} de 5 partes. Van las 5, separadas por comas y sin huecos.\n  La última te la da quien atiende el incidente.`;
+			case "desordenada":
+				return "Las 5 partes son tuyas, pero no en ese orden. El número del header lo dice: X-Receta-1 va primero.";
+			case "ajena":
+				return "Son 5 partes, pero no todas son tuyas. Cada gafete tiene su receta: no sirve la de\n  otro gafete, ni siquiera uno tuyo de antes.";
+			case "correcta":
+				return "La receta está bien, pero tu gafete dice que el incidente sigue abierto. Atiéndelo\n  (POST /incidente/ack) guardando la cookie con -c.";
+		}
+	},
+	motivoSinIncendio:
+		"Muy tranquilo, pero ya no arde nada: atendiste el incidente. Ese final pide otra partida,\n  con gafete nuevo y sin atenderlo.",
+	final: (final: Final, nombre: string, receta: string, motivos: string[]) =>
 		final === 218
 			? escena(
 					"09:13",
@@ -246,10 +310,17 @@ En un costado, una etiqueta: «Modelo: TETERA 3000».
 
 Final normal. Dicen que la cafetera de verdad necesita una receta completa
 (5 partes, en un header X-Receta)... y que hay quien se toma el café
-mientras todo arde.`,
+mientras todo arde.
+
+Qué vio la máquina:
+${motivos.map((m) => `- ${m}`).join("\n")}
+
+¿Te faltan partes? /pista te dice dónde sale cada una.`,
 					),
 	pistaGafeteFalso: "Tu gafete no sirve (alterado o vencido). Borra cookies.txt y empieza otra vez en recepción.",
-	pista: (n: number, d: { o: string; nombre: string; token: string }) => {
+	pistaSinGafete: (o: string) =>
+		`No mandaste gafete. Si ya tienes uno, envíalo:\n  curl -b cookies.txt -c cookies.txt ${o}/pista\nSi es tu primera vez, empieza aquí.`,
+	pista: (n: number, d: { o: string; nombre: string; token: string; incidente: Incidente }) => {
 		const cj = "curl -b cookies.txt -c cookies.txt";
 		const pistas: Record<number, string> = {
 			2: `Ve a recepción y guarda el gafete:\n  curl -c cookies.txt "${d.o}/recepcion?nombre=${encodeURIComponent(paraComando(d.nombre))}&piso=3"`,
@@ -262,8 +333,20 @@ mientras todo arde.`,
 			9: `Pon la máquina en modo barista:\n  ${cj} -X PUT -H "Authorization: Bearer ${d.token}" -H "Content-Type: application/json" -d '{"modo": "barista"}' ${d.o}/ti/maquina/config`,
 			10: `Quita el bloqueo:\n  ${cj} -X DELETE -H "Authorization: Bearer ${d.token}" ${d.o}/ti/maquina/bloqueo`,
 			11: `Haz el pedido codificado:\n  ${cj} --data-urlencode "pedido=leche=si & azucar=no" ${d.o}/cafetera/pedido`,
-			12: `El método es BREW, pero el edificio bloquea métodos raros. Disfrázalo:\n  ${cj} -H "X-HTTP-Method-Override: BREW" -H "Content-Type: message/coffeepot" -H "Accept-Additions: leche" -d start ${d.o}/cafetera`,
-			13: "Ya llegaste a la cafetera. Hay tres finales: 418, 200 y uno secreto.\n¿Miraste los headers de todo lo que te respondieron? (-i)",
+			12: `El método es BREW, pero el edificio bloquea métodos raros. Disfrázalo:\n  ${cj} -H "X-HTTP-Method-Override: BREW" -H "Content-Type: message/coffeepot" -H "Accept-Additions: leche" -d start ${d.o}/cafetera\nQué significa cada header:  curl ${d.o}/cafetera/manual`,
+			13: `Ya llegaste a la cafetera. Hay tres finales: 418, 200 y uno secreto.
+¿Miraste los headers de todo lo que te respondieron? (-i)
+
+Para el 200 necesitas las 5 partes de tu receta. Salen en headers, y repetir el
+paso te las vuelve a dar:
+  X-Receta-1   GET /piso/3 (en el 301: con -i y sin seguir el redirect)
+  X-Receta-2   POST /rrhh/formulario
+  X-Receta-3   DELETE /ti/maquina/bloqueo
+  X-Receta-4   POST /cafetera/pedido
+  X-Receta-5   POST /incidente/ack${d.incidente === "abierto" ? " (no se deshace: cierra el final secreto)" : ""}
+
+Luego repite el BREW con todas, en orden:
+  -H "X-Receta: parte1,parte2,parte3,parte4,parte5"`,
 		};
 		return `Pista:\n${pistas[n] ?? pistas[13]}`;
 	},
@@ -275,7 +358,7 @@ mientras todo arde.`,
 		1: "Planta baja, 08:59. Primer día, daily a las 9:15 y cero cafeína. Empieza por la entrada.",
 		2: "Recepción. Preséntate con tu nombre y di a qué piso vas. Te van a dar un gafete: guárdalo.",
 		3: "Ascensor. El torniquete solo gira si llevas el gafete encima.",
-		4: "Piso 3. Un cartel dice que la cocina se mudó. Fíjate en lo que trae la flecha antes de seguirla.",
+		4: "Piso 3. Un cartel dice que la cocina se mudó. Fíjate en lo que trae la flecha antes de seguirla: apaga «follow redirects» en esta petición.",
 		5: "Cocina. La cafetera está rota y tiene algo pegado atrás. No está en el cuerpo de la respuesta.",
 		6: "RRHH. Quieren tu solicitud por escrito, en el formato que RRHH entiende.",
 		7: "RRHH otra vez. Ahora el formulario C-27, firmado y subido como archivo.",
@@ -283,10 +366,10 @@ mientras todo arde.`,
 		9: "TI. La máquina está en modo ahorro. Con el token de TI, ponla en modo barista.",
 		10: "TI. Queda el candado. Con el mismo token, quítalo.",
 		11: "La pantalla espera tu pedido: leche=si & azucar=no. El teclado no entiende & ni = sin codificar.",
-		12: "La cafetera habla HTCPCP (RFC 2324). Su método no pasa por el edificio: hay que disfrazarlo.",
+		12: "La cafetera habla HTCPCP (RFC 2324). Su método no pasa por el edificio: hay que disfrazarlo. El manual está en {{base}}/cafetera/manual",
 	} as Record<number, string>,
 	coleccionResuelta:
-		"SPOILERS: el juego entero resuelto. Corre las carpetas en orden: Camino, Final 418, Final 218 y Final 200. El 200 atiende el incidente, así que después de él ya no se puede el 218 con ese gafete. En Postman los scripts guardan solos los fragmentos y el token; en otros clientes quizá tengas que copiarlos a mano.",
+		"SPOILERS: el juego entero resuelto. Corre las carpetas en orden: Camino, Final 418, Final 218 y Final 200. El 200 atiende el incidente, así que después de él ya no se puede el 218 con ese gafete. En Postman los scripts guardan solos los fragmentos y el token; en otros clientes quizá tengas que copiarlos a mano. Si receta_1 queda vacía, tu cliente siguió el redirect del piso 3: apaga «follow redirects» en esa petición.",
 	carpetaFinal218: "Necesita el incidente abierto: córrela antes de Final 200.",
 	carpetaFinal200: "Atiende el incidente (fragmento 5) y entrega la receta completa en X-Receta.",
 	portada: {

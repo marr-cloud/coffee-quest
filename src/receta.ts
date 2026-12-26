@@ -48,8 +48,20 @@ export function recetaCompleta(secreto: string, id: string): Promise<string[]> {
 
 /** Valida el header X-Receta: los 5 fragmentos separados por coma, en orden. */
 export async function recetaCorrecta(secreto: string, id: string, header: string | undefined): Promise<boolean> {
-	if (!header) return false;
+	return (await diagnosticarReceta(secreto, id, header)).tipo === "correcta";
+}
+
+export type Diagnostico = { tipo: "ausente" | "sin-llenar" | "desordenada" | "ajena" | "correcta" } | { tipo: "cantidad"; partes: number };
+
+/** Por qué no sirve una receta. Nunca dice qué parte está mal: eso permitiría adivinarla de a una. */
+export async function diagnosticarReceta(secreto: string, id: string, header: string | undefined): Promise<Diagnostico> {
+	if (header === undefined) return { tipo: "ausente" };
+	// Un cliente gráfico manda {{receta_1}} literal si la variable no existe.
+	if (header.includes("{{")) return { tipo: "sin-llenar" };
 	const enviada = header.split(",").map((p) => p.trim().toLowerCase());
 	const esperada = await recetaCompleta(secreto, id);
-	return enviada.length === esperada.length && enviada.every((p, i) => p === esperada[i]);
+	const partes = enviada.filter(Boolean).length;
+	if (partes !== esperada.length || enviada.length !== esperada.length) return { tipo: "cantidad", partes };
+	if (enviada.every((p, i) => p === esperada[i])) return { tipo: "correcta" };
+	return { tipo: enviada.toSorted().join() === esperada.toSorted().join() ? "desordenada" : "ajena" };
 }
