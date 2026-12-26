@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import { BASE, Jugador } from "./ayuda";
 
 const SCHEMA = "https://schema.getpostman.com/json/collection/v2.1.0/collection.json";
@@ -8,11 +9,11 @@ async function bajar(ruta: string) {
 	expect(res.status).toBe(200);
 	expect(res.headers.get("content-type")).toBe("application/json; charset=utf-8");
 	expect(res.headers.get("content-disposition")).toBe('attachment; filename="coffee-quest.postman_collection.json"');
-	return (await res.json()) as {
+	return res.json<{
 		info: { name: string; schema: string };
 		item: { name: string; item?: unknown[]; request?: { method: string; url: string; header: unknown[]; body?: unknown } }[];
 		variable: { key: string; value: string }[];
-	};
+	}>();
 }
 
 describe("/coleccion", () => {

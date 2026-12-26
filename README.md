@@ -21,13 +21,13 @@ curl https://cafe.maurrod.dev
 
 ## Desarrollo
 
-Requiere Node `>=22.12` y pnpm (versión fijada en `packageManager`).
+Requiere Node `>=26` y pnpm (versión fijada en `packageManager`).
 
 ```sh
 pnpm install
 node -e "require('fs').writeFileSync('.dev.vars', 'GAFETE_SECRET=' + require('crypto').randomBytes(32).toString('base64url') + '\n')"
 pnpm dev                                      # http://localhost:8787
-pnpm check                                    # lint + format + typecheck + test
+pnpm check                                    # lint + tipos + formato + typegen + test
 bash scripts/partida.sh http://localhost:8787 # juega los tres finales con curl real
 ```
 

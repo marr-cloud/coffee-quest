@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import { ESCENA, PALETA, escenaSvg } from "../src/web/escena";
 import { portada } from "../src/web/portada";
 import { BASE, Jugador } from "./ayuda";

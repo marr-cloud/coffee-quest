@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import app from "../src/index";
 import { BASE, Jugador, entorno } from "./ayuda";
 
@@ -28,7 +29,7 @@ describe("headers de seguridad (MDN Observatory)", () => {
 			"limite" in headers
 				? await app.request(`${BASE}${ruta}`, {}, entorno(false))
 				: await new Jugador().pedir(ruta, { headers: headers as Record<string, string> });
-		if ("limite" in headers) expect(res.status).toBe(429);
+		expect(res.status === 429).toBe("limite" in headers);
 		expect(res.headers.get("x-frame-options")).toBe("DENY");
 		expect(res.headers.get("referrer-policy")).toBe("no-referrer");
 		expect(res.headers.get("cross-origin-resource-policy")).toBe("same-origin");

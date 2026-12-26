@@ -28,6 +28,7 @@ export const solicitud: Nivel = {
 		} catch {
 			return texto(c, H.jsonRoto, 400);
 		}
+		// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- both fields are validated below
 		const { motivo, urgencia } = (typeof datos === "object" && datos !== null && !Array.isArray(datos) ? datos : {}) as Record<
 			string,
 			unknown

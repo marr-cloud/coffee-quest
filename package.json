@@ -3,34 +3,35 @@
 	"version": "0.0.0",
 	"private": true,
 	"type": "module",
-	"packageManager": "pnpm@12.9.1",
-	"engines": {
-		"node": ">=22.12.0"
-	},
 	"scripts": {
 		"dev": "wrangler dev",
-		"start": "wrangler dev",
 		"deploy": "wrangler deploy",
 		"test": "vitest run",
 		"test:watch": "vitest",
-		"typecheck": "tsc --noEmit && tsc --noEmit -p test/tsconfig.json",
-		"lint": "oxlint -D correctness -D suspicious -A unicorn/consistent-function-scoping -A unicorn/filename-case -A unicorn/no-null -A unicorn/prevent-abbreviations --ignore-pattern dist --ignore-pattern coverage .",
-		"lint:fix": "pnpm run lint --fix",
-		"format": "prettier --write .",
-		"format:check": "prettier --check .",
-		"check": "pnpm run lint && pnpm run format:check && pnpm run typecheck && pnpm run test",
-		"cf-typegen": "wrangler types --env-interface CloudflareBindings"
-	},
-	"devDependencies": {
-		"@cloudflare/vitest-plugin": "^1.13.0",
-		"@types/node": "^26.6.12",
-		"oxlint": "^1.98.0",
-		"prettier": "^3.10.3",
-		"typescript": "^7.1.2",
-		"vitest": "~4.1.12",
-		"wrangler": "^4.176.0"
+		"lint": "oxlint",
+		"lint:fix": "oxlint --fix",
+		"format": "oxfmt",
+		"format:check": "oxfmt --check",
+		"check": "pnpm run lint && pnpm run format:check && pnpm run cf-typegen:check && pnpm run test",
+		"cf-typegen": "wrangler types --env-interface CloudflareBindings",
+		"cf-typegen:check": "wrangler types --env-interface CloudflareBindings --check",
+		"start": "wrangler dev"
 	},
 	"dependencies": {
 		"hono": "5.0.3"
-	}
+	},
+	"devDependencies": {
+		"@cloudflare/vitest-plugin": "^1.13.2",
+		"@types/node": "^26.6.12",
+		"oxfmt": "^0.84.0",
+		"oxlint": "^1.99.0",
+		"oxlint-tsgolint": "^7.1.2000",
+		"typescript": "^7.1.2",
+		"vitest": "~5.1.2",
+		"wrangler": "^4.177.0"
+	},
+	"engines": {
+		"node": ">=26.0.0"
+	},
+	"packageManager": "pnpm@12.9.1"
 }

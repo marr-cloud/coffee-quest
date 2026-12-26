@@ -1,6 +1,7 @@
 import type { Context } from "hono";
 import { getCookie, setCookie } from "hono/cookie";
 import { createMiddleware } from "hono/factory";
+
 import { aBase64url, deBase64url, hmac, igualesSeguro } from "./cripto";
 import { H } from "./historia.es";
 import { origen, texto, tokenBearer } from "./http";
@@ -31,6 +32,7 @@ export async function firmar(estado: Estado, secreto: string): Promise<string> {
 
 function esEstado(d: unknown): d is Estado {
 	if (typeof d !== "object" || d === null) return false;
+	// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- every field is checked below
 	const e = d as Record<string, unknown>;
 	return (
 		e.v === 1 &&

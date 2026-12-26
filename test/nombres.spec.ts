@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import { Jugador, PASOS, jugarHasta } from "./ayuda";
 
 /** Juega del 1 al n, pero con un nombre propio en recepción. */

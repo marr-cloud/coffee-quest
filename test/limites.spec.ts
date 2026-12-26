@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import app from "../src/index";
 import { BASE, Jugador, entorno, jugarHasta } from "./ayuda";
 
@@ -50,7 +51,7 @@ describe("límites de la API pública", () => {
 		const e = { ...entorno(), RATE_LIMITER: espia(claves.gafete!), RATE_LIMITER_IP: espia(claves.ip!) };
 		await app.request(`${BASE}/ascensor`, { headers: { Cookie: `gafete=${j.gafete}`, "CF-Connecting-IP": "203.0.113.7" } }, e);
 		await app.request(`${BASE}/`, { headers: { "CF-Connecting-IP": "203.0.113.7" } }, e);
-		expect(claves.gafete).toEqual([`g:${j.estado.id}`, "ip:203.0.113.7"]);
+		expect(claves.gafete).toEqual([`g:${String(j.estado.id)}`, "ip:203.0.113.7"]);
 		expect(claves.ip).toEqual(["ip:203.0.113.7", "ip:203.0.113.7"]);
 	});
 });

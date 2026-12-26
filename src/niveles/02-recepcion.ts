@@ -16,6 +16,7 @@ export const recepcion: Nivel = {
 		const nombre = (c.req.query("nombre") ?? "").trim();
 		const piso = c.req.query("piso");
 		if (!nombre) return texto(c, H.sinNombre, 400);
+		// oxlint-disable-next-line typescript/no-misused-spread -- counts code points on purpose, it is only a length cap
 		if ([...nombre].length > 30 || NOMBRE_PROHIBIDO.test(nombre)) return texto(c, H.nombreInvalido, 400);
 		if (piso !== "3") return texto(c, H.pisoEquivocado(piso), 400);
 		// Con un gafete válido no se reinicia nada: el progreso y el nombre originales se conservan.

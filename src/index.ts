@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
+
 import { COLECCION } from "./coleccion";
 import { leerGafete } from "./gafete";
 import { H } from "./historia.es";
@@ -10,9 +11,9 @@ import { MANUAL } from "./manual";
 import { NIVELES } from "./niveles";
 import { PISTA } from "./pista";
 import { type Ruta, montar } from "./rutas";
-import { FAVICON, FAVICON_ICO } from "./web/favicon";
 import { CSP_BASE, HEADERS_SEGURIDAD } from "./seguridad";
 import type { AppEnv } from "./tipos";
+import { FAVICON, FAVICON_ICO } from "./web/favicon";
 
 const RUTAS: Ruta[] = [...NIVELES, INCIDENTE, MANUAL, PISTA, COLECCION, FAVICON, FAVICON_ICO];
 const MIN_SECRETO = 32;
