@@ -20,7 +20,7 @@ Use `pnpm` (never npm/yarn).
 | `pnpm lint:fix`   | oxlint (type-aware + type check) with autofix                  |
 | `pnpm format`     | Format with oxfmt                                              |
 | `pnpm cf-typegen` | Regenerate `worker-configuration.d.ts` after changing bindings |
-| `pnpm deploy`     | Deploy to Cloudflare. Live site: only when the user asks       |
+| `pnpm run deploy` | Deploy to Cloudflare. Live site: only when the user asks       |
 
 Never run bare `wrangler types`: it generates `Env` instead of `CloudflareBindings`. Never edit or format
 `worker-configuration.d.ts` by hand. oxlint and oxfmt replace ESLint and Prettier; do not add them back.
