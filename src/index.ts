@@ -14,8 +14,9 @@ import { type Ruta, montar } from "./rutas";
 import { CSP_BASE, HEADERS_SEGURIDAD } from "./seguridad";
 import type { AppEnv } from "./tipos";
 import { FAVICON, FAVICON_ICO } from "./web/favicon";
+import { OG } from "./web/og";
 
-const RUTAS: Ruta[] = [...NIVELES, INCIDENTE, MANUAL, PISTA, COLECCION, FAVICON, FAVICON_ICO];
+const RUTAS: Ruta[] = [...NIVELES, INCIDENTE, MANUAL, PISTA, COLECCION, FAVICON, FAVICON_ICO, OG];
 const MIN_SECRETO = 32;
 const MAX_CUERPO = 16 * 1024;
 
@@ -27,7 +28,10 @@ app.use(async (c, next) => {
 	await next();
 	const estado = c.var.estado;
 	// Headers de seguridad en todas las respuestas. La portada trae su propia CSP con nonce; el resto, la cerrada.
+	const corp = c.res.headers.get("Cross-Origin-Resource-Policy");
 	for (const [nombre, valor] of Object.entries(HEADERS_SEGURIDAD)) c.res.headers.set(nombre, valor);
+	// La vista previa se incrusta desde otros sitios: es la única ruta que trae su propia CORP.
+	if (corp) c.res.headers.set("Cross-Origin-Resource-Policy", corp);
 	if (!c.res.headers.has("Content-Security-Policy")) c.res.headers.set("Content-Security-Policy", CSP_BASE);
 	// Pista para el final secreto: solo la ve quien mira headers mientras producción arde.
 	if (estado?.incidente === "abierto") c.res.headers.set("X-Perro", H.perro);

@@ -37,13 +37,33 @@ describe("portada", () => {
 		const html = await res.text();
 		expect(html).toMatch(/^<!doctype html>/);
 		expect(html).toContain(`<code id="cmd">curl ${BASE}</code>`);
-		expect(html).toContain("curl.exe");
+		expect(html).toContain(`<code id="cmd-win">curl.exe ${BASE}</code>`);
+		expect(html).toContain('href="/cafetera/manual"');
+		expect(html).toContain(`curl -b cookies.txt -c cookies.txt ${BASE}/pista`);
+		// Cada botón copia un comando que existe.
+		const botones = [...html.matchAll(/data-copiar="([^"]+)"/g)].map((m) => m[1]);
+		expect(botones).toEqual(["cmd", "cmd-win", "cmd-pista"]);
+		for (const id of botones) expect(html).toContain(`<code id="${id}">`);
 		for (const t of ["418", "200", "???"]) expect(html).toContain(`<b>${t}</b>`);
 		expect(html).toContain('href="/coleccion"');
 		expect(html).toContain("<code>Accept: text/html</code>");
 		expect(html).toContain("<svg");
 		// Favicon servido por el Worker: un data: URI lo bloquearía la CSP (img-src 'self').
 		expect(html).toContain('<link rel="icon" href="/favicon.svg"');
+	});
+
+	it("vista previa al compartir: imagen absoluta, incrustable y del tamaño declarado", async () => {
+		const html = await (await new Jugador().pedir("/", { headers: { Accept: "text/html" } })).text();
+		expect(html).toContain(`<meta property="og:image" content="${BASE}/og.png">`);
+		expect(html).toContain('<meta name="twitter:card" content="summary_large_image">');
+		const res = await new Jugador().pedir("/og.png");
+		expect(res.status).toBe(200);
+		expect(res.headers.get("content-type")).toBe("image/png");
+		expect(res.headers.get("cross-origin-resource-policy")).toBe("cross-origin");
+		expect(res.headers.get("x-content-type-options")).toBe("nosniff");
+		const datos = new DataView(await res.arrayBuffer());
+		// IHDR del PNG: ancho y alto en los bytes 16 y 20.
+		expect([datos.getUint32(16), datos.getUint32(20)]).toEqual([1200, 630]);
 	});
 
 	it("footer: hecho con ♥ sobre Cloudflare Workers y link al repo", async () => {

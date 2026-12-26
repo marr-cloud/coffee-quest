@@ -227,8 +227,9 @@ RFC 2324, publicado un 1 de abril. https://www.rfc-editor.org/rfc/rfc2324
 
 CÓMO SE PIDE UN CAFÉ
   Endpoint   ${o}/cafetera
-  Método     BREW. El edificio no deja pasar métodos raros: manda un POST y
-             di cuál es el de verdad en el header X-HTTP-Method-Override.
+  Método     BREW (en curl, -X BREW). Si tu cliente o tu red no dejan pasar
+             métodos raros (te contesta un 501), manda un POST y di cuál es
+             el de verdad en el header X-HTTP-Method-Override: BREW
   Tipo       Content-Type: message/coffeepot
   Cuerpo     start
 
@@ -252,9 +253,8 @@ Al final alguien escribió con lápiz: «el RFC no dice nada del humor de quien
 pide el café. Esta máquina sí lo nota».
 `,
 	soloBrew: `La cafetera solo entiende un método: BREW (lo dice el header Allow).
-Pero el edificio no deja pasar métodos raros: con -X BREW lo más probable
-es que te conteste un 501 antes de llegar a la cafetera.
-Hay un header para disfrazar un POST de otro método: X-HTTP-Method-Override.`,
+Con curl se elige con -X BREW. Si te contesta un 501, algo en el camino no deja
+pasar métodos raros: disfraza un POST con el header X-HTTP-Method-Override.`,
 	soloCoffeepot: "La cafetera solo acepta Content-Type: message/coffeepot. Lo dice el RFC 2324.",
 	sinAdiciones: "«¿Así, sin nada?» Dile qué le agregas con el header Accept-Additions (leche, azúcar, lo que sea).",
 	sinStart: "El cuerpo debe decir start. (RFC 2324: start o stop. stop no te sirve de nada.)",
@@ -333,7 +333,7 @@ ${motivos.map((m) => `- ${m}`).join("\n")}
 			9: `Pon la máquina en modo barista:\n  ${cj} -X PUT -H "Authorization: Bearer ${d.token}" -H "Content-Type: application/json" -d '{"modo": "barista"}' ${d.o}/ti/maquina/config`,
 			10: `Quita el bloqueo:\n  ${cj} -X DELETE -H "Authorization: Bearer ${d.token}" ${d.o}/ti/maquina/bloqueo`,
 			11: `Haz el pedido codificado:\n  ${cj} --data-urlencode "pedido=leche=si & azucar=no" ${d.o}/cafetera/pedido`,
-			12: `El método es BREW, pero el edificio bloquea métodos raros. Disfrázalo:\n  ${cj} -H "X-HTTP-Method-Override: BREW" -H "Content-Type: message/coffeepot" -H "Accept-Additions: leche" -d start ${d.o}/cafetera\nQué significa cada header:  curl ${d.o}/cafetera/manual`,
+			12: `El método es BREW. Disfrazado de POST pasa por cualquier red (-X BREW también sirve si la tuya lo deja):\n  ${cj} -H "X-HTTP-Method-Override: BREW" -H "Content-Type: message/coffeepot" -H "Accept-Additions: leche" -d start ${d.o}/cafetera\nQué significa cada header:  curl ${d.o}/cafetera/manual`,
 			13: `Ya llegaste a la cafetera. Hay tres finales: 418, 200 y uno secreto.
 ¿Miraste los headers de todo lo que te respondieron? (-i)
 
@@ -366,7 +366,7 @@ Luego repite el BREW con todas, en orden:
 		9: "TI. La máquina está en modo ahorro. Con el token de TI, ponla en modo barista.",
 		10: "TI. Queda el candado. Con el mismo token, quítalo.",
 		11: "La pantalla espera tu pedido: leche=si & azucar=no. El teclado no entiende & ni = sin codificar.",
-		12: "La cafetera habla HTCPCP (RFC 2324). Su método no pasa por el edificio: hay que disfrazarlo. El manual está en {{base}}/cafetera/manual",
+		12: "La cafetera habla HTCPCP (RFC 2324). Su método es BREW; si tu cliente no te deja escribirlo, disfraza un POST. El manual está en {{base}}/cafetera/manual",
 	} as Record<number, string>,
 	coleccionResuelta:
 		"SPOILERS: el juego entero resuelto. Corre las carpetas en orden: Camino, Final 418, Final 218 y Final 200. El 200 atiende el incidente, así que después de él ya no se puede el 218 con ese gafete. En Postman los scripts guardan solos los fragmentos y el token; en otros clientes quizá tengas que copiarlos a mano. Si receta_1 queda vacía, tu cliente siguió el redirect del piso 3: apaga «follow redirects» en esa petición.",
@@ -378,7 +378,7 @@ Luego repite el BREW con todas, en orden:
 		gancho: "Este juego no se juega aquí. Se juega en tu terminal.",
 		intro:
 			"Son las 8:59, tu daily es a las 9:15 y la cafetera del piso 3 está rota. Consigue un café usando solo curl: headers, cookies, redirects, JSON, auth... y un protocolo para cafeteras que existe de verdad.",
-		nota: "¿PowerShell? Usa curl.exe.",
+		sistemas: { unix: "macOS, Linux o Git Bash", windows: "PowerShell en Windows" },
 		copiar: "Copiar",
 		copiado: "Copiado",
 		copiarFallo: "Selecciona y copia",
@@ -387,7 +387,33 @@ Luego repite el BREW con todas, en orden:
 			["200", "Final verdadero"],
 			["???", "Secreto"],
 		] as [string, string][],
+		negociacionTitulo: "¿Por qué ves esto y no el juego?",
 		/** Alterna texto y código: los índices impares van dentro de <code>. */
+		aprender: {
+			titulo: "Qué vas a practicar",
+			temas: [
+				"GET",
+				"Query params",
+				"Cookies",
+				"Redirects",
+				"HEAD y headers",
+				"POST con JSON",
+				"Subir archivos",
+				"Basic auth",
+				"PUT y Bearer",
+				"DELETE",
+				"URL-encoding",
+				"HTCPCP",
+			],
+		},
+		ayuda: {
+			titulo: "¿Te trabas?",
+			pista: "Pide una pista. Te da el comando exacto del paso que sigue:",
+			manual: "¿No entiendes la cafetera del final?",
+			manualLink: "Lee su manual",
+			redirects: "Apaga «follow redirects» en el piso 3: esa respuesta trae algo que tu cliente se salta.",
+		},
+		ogAlt: "Escena pixel art de una oficina con una cafetera rota, junto al título Coffee Quest y el comando curl https://cafe.maurrod.dev",
 		negociacion: [
 			"Tu navegador pidió",
 			"Accept: text/html",
